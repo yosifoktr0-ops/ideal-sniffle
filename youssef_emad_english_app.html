@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#155eef">
+<title>يوسف عماد | تعلم الإنجليزية</title>
+<style>
+:root{--blue:#155eef;--dark:#102a56;--bg:#f4f7ff;--card:#fff;--green:#159a66}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#17233b}
+header{background:linear-gradient(135deg,#155eef,#6938ef);color:white;padding:26px 18px 30px;border-radius:0 0 28px 28px}
+header h1{margin:0 0 8px;font-size:26px}header p{margin:0;opacity:.92}
+main{max-width:760px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-10px}
+.stat,.panel{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 4px 18px #17233b0d}
+.stat strong{display:block;font-size:22px;color:var(--blue)}.stat span{font-size:12px;color:#667085}
+nav{display:flex;gap:8px;overflow:auto;margin:18px 0}
+nav button,.btn{border:0;border-radius:12px;padding:11px 15px;background:#e7edff;color:var(--dark);font-weight:bold;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--blue);color:#fff}
+.panel{margin-bottom:14px}.panel h2{margin:0 0 12px;font-size:20px}
+.word{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f6;padding:12px 0;gap:10px}
+.word:last-child{border:0}.en{direction:ltr;text-align:left;font-size:19px;font-weight:bold;color:var(--dark)}
+small{color:#667085}.speak{background:#eef4ff;color:var(--blue);border:0;border-radius:10px;padding:9px 12px;font-size:17px}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lesson{padding:15px;border:1px solid #e6eaf2;border-radius:14px;background:#fff;text-align:right;cursor:pointer}
+.lesson b{display:block;margin-bottom:6px}.hidden{display:none}
+.option{display:block;width:100%;text-align:right;background:#f5f7fb;border:1px solid #e4e8f0;padding:13px;border-radius:12px;margin:8px 0;cursor:pointer}
+.option.correct{border-color:var(--green);background:#e9fff5}.option.wrong{border-color:#e5484d;background:#fff0f0}
+#feedback{font-weight:bold;margin:10px 0;min-height:24px}
+footer{text-align:center;color:#8490a5;font-size:12px;padding:12px}
+@media(max-width:420px){.lesson-grid{grid-template-columns:1fr}.stat{padding:12px 8px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>يوسف عماد 🇬🇧</h1>
+  <p>اتعلم الإنجليزي خطوة بخطوة — كلمات ونطق واختبارات</p>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><strong id="points">0</strong><span>النقاط</span></div>
+    <div class="stat"><strong id="learned">0</strong><span>إجابات صحيحة</span></div>
+    <div class="stat"><strong>مبتدئ</strong><span>مستواك الحالي</span></div>
+  </section>
+  <nav>
+    <button class="active" data-tab="home">الرئيسية</button>
+    <button data-tab="words">الكلمات</button>
+    <button data-tab="lessons">الدروس</button>
+    <button data-tab="quiz">اختبر نفسك</button>
+  </nav>
+  <section id="home" class="panel">
+    <h2>أهلاً بيك! 👋</h2>
+    <p>ابدأ بخمس كلمات جديدة، اسمع نطقها، وبعدها جرّب الاختبار.</p>
+    <button class="btn primary" onclick="showTab('words')">ابدأ التعلم</button>
+  </section>
+  <section id="words" class="panel hidden">
+    <h2>كلمات مهمة</h2>
+    <div id="wordList"></div>
+  </section>
+  <section id="lessons" class="panel hidden">
+    <h2>الدروس</h2>
+    <div class="lesson-grid">
+      <button class="lesson" onclick="lesson('greetings')"><b>👋 التحيات</b><small>Hello وGood morning</small></button>
+      <button class="lesson" onclick="lesson('numbers')"><b>🔢 الأرقام</b><small>من واحد إلى عشرة</small></button>
+      <button class="lesson" onclick="lesson('colors')"><b>🎨 الألوان</b><small>أسماء الألوان</small></button>
+      <button class="lesson" onclick="lesson('family')"><b>👨‍👩‍👧 العائلة</b><small>أفراد الأسرة</small></button>
+    </div>
+    <div id="lessonContent"></div>
+  </section>
+  <section id="quiz" class="panel hidden">
+    <h2>اختبر نفسك</h2>
+    <p id="question">كلمة Apple معناها إيه؟</p>
+    <div id="options"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="btn primary" id="next" onclick="nextQuestion()">السؤال التالي</button>
+  </section>
+  <footer>إصدار تجريبي أولي — يوسف عماد</footer>
+</main>
+<script>
+const words=[
+ ['Hello','مرحباً'],['Good morning','صباح الخير'],['Thank you','شكراً'],['Please','من فضلك'],['Book','كتاب'],['Water','ماء'],['Apple','تفاحة'],['School','مدرسة'],['Friend','صديق'],['Family','عائلة'],['House','منزل'],['Beautiful','جميل']
+];
+const lessons={
+ greetings:[['Hello','مرحباً'],['Good morning','صباح الخير'],['Good evening','مساء الخير'],['Goodbye','مع السلامة']],
+ numbers:[['One','واحد'],['Two','اثنان'],['Three','ثلاثة'],['Four','أربعة'],['Five','خمسة'],['Six','ستة'],['Seven','سبعة'],['Eight','ثمانية'],['Nine','تسعة'],['Ten','عشرة']],
+ colors:[['Red','أحمر'],['Blue','أزرق'],['Green','أخضر'],['Yellow','أصفر']],
+ family:[['Father','أب'],['Mother','أم'],['Brother','أخ'],['Sister','أخت']]
+};
+let points=Number(localStorage.points||0), learned=Number(localStorage.learned||0), qi=0, answered=false;
+function stats(){document.getElementById('points').textContent=points;document.getElementById('learned').textContent=learned}
+function speak(t){if(!('speechSynthesis'in window)){alert('ميزة النطق غير مدعومة في هذا المتصفح');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.speak(u)}
+function renderWords(){document.getElementById('wordList').innerHTML=words.map(w=>`<div class="word"><div><div class="en">${w[0]}</div><small>${w[1]}</small></div><button class="speak" aria-label="اسمع النطق" onclick="speak('${w[0]}')">🔊</button></div>`).join('')}
+function showTab(id){document.querySelectorAll('main>section.panel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function lesson(id){let data=lessons[id];document.getElementById('lessonContent').innerHTML='<h3>راجع الكلمات واسمع النطق</h3>'+data.map(w=>`<div class="word"><div><div class="en">${w[0]}</div><small>${w[1]}</small></div><button class="speak" onclick="speak('${w[0]}')">🔊</button></div>`).join('')}
+const qs=[['Apple','تفاحة',['كتاب','تفاحة','ماء']],['Book','كتاب',['مدرسة','كتاب','صديق']],['Water','ماء',['ماء','عائلة','منزل']],['Thank you','شكراً',['صباح الخير','شكراً','مع السلامة']],['Friend','صديق',['صديق','أم','أب']]];
+function loadQ(){answered=false;let q=qs[qi%qs.length];document.getElementById('question').textContent=`ما معنى كلمة ${q[0]}؟`;document.getElementById('feedback').textContent='';document.getElementById('options').innerHTML=q[2].map(a=>`<button class="option" onclick="answer('${a.replace(/'/g,"\\'")}')">${a}</button>`).join('')}
+function answer(a){if(answered)return;answered=true;let q=qs[qi%qs.length];let ok=a===q[1];document.getElementById('feedback').textContent=ok?'إجابة صحيحة! أحسنت 🎉':'حاول مرة أخرى في السؤال القادم.';document.querySelectorAll('.option').forEach(b=>{if(b.textContent===q[1])b.classList.add('correct');else if(b.textContent===a)b.classList.add('wrong')});if(ok){points+=10;learned++;localStorage.points=points;localStorage.learned=learned;stats()}}
+function nextQuestion(){qi++;loadQ()}
+renderWords();stats();loadQ();
+</script>
+</body>
+</html>
